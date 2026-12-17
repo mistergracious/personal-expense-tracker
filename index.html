@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A learning project for tracking fictional income, expenses, and budgets.">
+  <title>Personal Expense Tracker</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-header-copy">
+        <p class="eyebrow">PERSONAL FINANCE</p>
+        <h1>Expense Tracker</h1>
+        <p>See where your money goes, one transaction at a time.</p>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Use dark mode</button>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="overview-heading">
+      <h2 id="overview-heading">Overview</h2>
+      <div class="summary-grid">
+        <article class="summary-card">
+          <h3>Total balance</h3>
+          <p id="total-balance">$0.00</p>
+        </article>
+        <article class="summary-card">
+          <h3>Income</h3>
+          <p id="total-income">$0.00</p>
+        </article>
+        <article class="summary-card">
+          <h3>Expenses</h3>
+          <p id="total-expenses">$0.00</p>
+        </article>
+        <article class="summary-card">
+          <h3>This month</h3>
+          <p id="monthly-spending">$0.00</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="budget-heading">
+      <h2 id="budget-heading">Monthly budget</h2>
+      <p>Set a total monthly limit and optional limits for individual expense categories.</p>
+      <form id="budget-form" class="budget-form">
+        <div class="monthly-budget-field">
+          <label for="monthly-budget">Monthly spending limit</label>
+          <input id="monthly-budget" name="monthly" type="number" min="0.01" step="0.01" placeholder="e.g. 1000.00">
+          <small>Leave blank if you do not want a monthly limit.</small>
+        </div>
+        <fieldset>
+          <legend>Optional category limits</legend>
+          <div id="category-budget-fields" class="category-budget-grid"></div>
+        </fieldset>
+        <button type="submit">Save budget</button>
+      </form>
+      <p id="budget-storage-message" role="status" aria-live="polite"></p>
+      <progress id="budget-progress" value="0" max="100" aria-label="Monthly budget used">0%</progress>
+      <p id="budget-status" role="status" aria-live="polite">No monthly budget set yet.</p>
+      <ul id="category-budget-status" class="category-budget-status" aria-label="Category budget usage"></ul>
+    </section>
+
+    <section aria-labelledby="category-spending-heading">
+      <h2 id="category-spending-heading">Category spending this month</h2>
+      <ul id="category-totals" class="category-totals">
+        <li>No expenses this month yet.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="reports-heading">
+      <h2 id="reports-heading">Reports and charts</h2>
+      <p>Compare income and expenses across a chosen period, then view category spending for a chosen period.</p>
+      <p id="chart-library-message" class="chart-message" role="status" aria-live="polite" hidden></p>
+      <div class="chart-grid">
+        <article class="chart-card">
+          <div class="chart-card-header">
+            <h3 id="monthly-chart-title">Income and expenses by month</h3>
+            <div class="chart-control">
+              <label for="monthly-chart-range">Show</label>
+              <select id="monthly-chart-range">
+                <option value="2">2 months</option>
+                <option value="3">3 months</option>
+                <option value="6" selected>6 months</option>
+                <option value="12">12 months</option>
+                <option value="all">All time</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="monthly-chart" role="img" aria-label="Bar chart comparing income and expenses over the last six months"></canvas>
+          </div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-card-header">
+            <h3 id="category-chart-title">Expenses by category</h3>
+            <div class="chart-control">
+              <label for="category-chart-range">Period</label>
+              <select id="category-chart-range">
+                <option value="current" selected>This month</option>
+                <option value="month">Choose a month</option>
+                <option value="2">Last 2 months</option>
+                <option value="3">Last 3 months</option>
+                <option value="6">Last 6 months</option>
+                <option value="12">Last 12 months</option>
+                <option value="year">Calendar year</option>
+                <option value="all">All time</option>
+              </select>
+            </div>
+            <div id="category-chart-month-control" class="chart-control" hidden>
+              <label for="category-chart-month">Month</label>
+              <input id="category-chart-month" type="month">
+            </div>
+            <div id="category-chart-year-control" class="chart-control" hidden>
+              <label for="category-chart-year">Year</label>
+              <input id="category-chart-year" type="number" min="1" max="9999" step="1" required>
+            </div>
+          </div>
+          <div id="category-chart-container" class="chart-container">
+            <canvas id="category-chart" role="img" aria-label="Doughnut chart showing this month's expenses by category"></canvas>
+            <p id="category-chart-empty" class="chart-empty" hidden></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="transaction-form-heading">
+      <h2 id="transaction-form-heading">Add a transaction</h2>
+      <form id="transaction-form">
+        <div>
+          <label for="transaction-type">Type</label>
+          <select id="transaction-type" name="type" required>
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </div>
+        <div>
+          <label for="description">Description</label>
+          <input id="description" name="description" type="text" required maxlength="80" placeholder="e.g. Groceries">
+        </div>
+        <div>
+          <label for="category">Category</label>
+          <select id="category" name="category" required>
+            <option value="food">Food</option>
+            <option value="shopping">Shopping</option>
+            <option value="transport">Transport</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="bills">Bills</option>
+            <option value="health">Health</option>
+            <option value="education">Education</option>
+            <option value="salary">Salary</option>
+            <option value="freelance">Freelance</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="amount">Amount</label>
+          <input id="amount" name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00">
+        </div>
+        <div>
+          <label for="date">Date</label>
+          <input id="date" name="date" type="date" required>
+        </div>
+        <div>
+          <label for="notes">Notes <span>(optional)</span></label>
+          <input id="notes" name="notes" type="text" maxlength="200" placeholder="Add a note">
+        </div>
+        <button type="submit">Add transaction</button>
+        <button id="cancel-edit" class="button-secondary" type="button" hidden>Cancel edit</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="transactions-heading">
+      <h2 id="transactions-heading">Transactions</h2>
+      <p id="storage-message" role="status" aria-live="polite"></p>
+      <form id="transaction-filters" aria-label="Search and filter transactions">
+        <div>
+          <label for="search-transactions">Search</label>
+          <input id="search-transactions" type="search" placeholder="Search descriptions">
+        </div>
+        <div>
+          <label for="filter-type">Type</label>
+          <select id="filter-type">
+            <option value="all">All types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-category">Category</label>
+          <select id="filter-category">
+            <option value="all">All categories</option>
+            <option value="food">Food</option>
+            <option value="shopping">Shopping</option>
+            <option value="transport">Transport</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="bills">Bills</option>
+            <option value="health">Health</option>
+            <option value="education">Education</option>
+            <option value="salary">Salary</option>
+            <option value="freelance">Freelance</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-month">Month</label>
+          <input id="filter-month" type="month">
+        </div>
+        <div>
+          <label for="sort-transactions">Sort by</label>
+          <select id="sort-transactions">
+            <option value="date-newest">Date (newest first)</option>
+            <option value="date-oldest">Date (oldest first)</option>
+            <option value="amount-highest">Amount (highest first)</option>
+            <option value="amount-lowest">Amount (lowest first)</option>
+          </select>
+        </div>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Description</th>
+              <th scope="col">Category</th>
+              <th scope="col">Date</th>
+              <th scope="col">Type</th>
+              <th scope="col">Amount</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="transaction-list">
+            <tr>
+              <td colspan="6">No transactions yet. Add one above to get started.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Learning project only. Use fictional information; browser storage is not secure storage for sensitive financial details.</p>
+  </footer>
+</body>
+</html>
+
+
